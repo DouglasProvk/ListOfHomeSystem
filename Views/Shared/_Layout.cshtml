@@ -1,0 +1,71 @@
+﻿<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>@ViewBag.Title - Lista de Presentes</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet" />
+    <style>
+        /* Background responsivo */
+        body {
+            background-image: url('https://c1.wallpaperflare.com/path/395/809/250/glass-jar-flower-vase-0358aaa37f908d808eb6f950a145c914.jpg');
+            background-size: cover; /* cobre toda a tela */
+            background-position: center center; /* centraliza sempre */
+            background-repeat: no-repeat; /* não repete */
+            background-attachment: fixed; /* fixa a imagem ao rolar */
+            min-height: 100vh; /* garante altura mínima da tela */
+        }
+
+            /* Overlay opcional para deixar o conteúdo legível */
+            body::before {
+                content: '';
+                position: fixed;
+                top: 0;
+                left: 0;
+                right: 0;
+                bottom: 0;
+                background: rgba(0,0,0,0.3); /* sombra leve sobre a imagem */
+                z-index: -1;
+            }
+
+        /* Ajustes para celulares e telas pequenas */
+        @@media (max-width: 768px) {
+            body
+
+        {
+            background-attachment: scroll; /* evita problemas de rolagem no mobile */
+            background-position: top center;
+        }
+
+        }
+    </style>
+</head>
+<body>
+    <nav class="navbar navbar-expand-lg navbar-dark mb-4">
+        <div class="container">
+            <a class="navbar-brand" href="@Url.Action("Index", "Present")">Chá de Panela - Rebeca e Douglas 🏠</a>
+        </div>
+    </nav>
+
+    <div class="container">
+        @if (TempData["Message"] != null)
+        {
+            <div class="alert alert-success">@TempData["Message"]</div>
+        }
+
+        @RenderBody()
+    </div>
+    <div class="position-fixed bottom-0 end-0 p-3" style="z-index: 11">
+        <div id="reserveToast" class="toast align-items-center text-white bg-success border-0" role="alert" aria-live="assertive" aria-atomic="true">
+            <div class="d-flex">
+                <div class="toast-body" id="reserveToastBody"></div>
+                <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast" aria-label="Close"></button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Outras tags JS globais -->
+    @RenderSection("Scripts", required: false)
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

@@ -1,0 +1,23 @@
+﻿@model ListOfHomeSystem.Models.Present
+@{
+    ViewBag.Title = Model.Id == 0 ? "Adicionar Presente" : "Editar Presente";
+    Layout = "_Layout";
+}
+
+<form asp-action="@(Model.Id == 0 ? "Create" : "Edit")" method="post">
+    <div class="mb-3">
+        <label asp-for="Name" class="form-label"></label>
+        <input asp-for="Name" class="form-control" />
+    </div>
+    <div class="mb-3">
+        <label asp-for="Description" class="form-label"></label>
+        <textarea asp-for="Description" class="form-control"></textarea>
+    </div>
+    <button type="submit" class="btn btn-primary">Salvar</button>
+    <a class="btn btn-secondary ms-2" asp-action="Index">Cancelar</a>
+</form>
+
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

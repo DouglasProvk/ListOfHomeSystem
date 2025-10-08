@@ -1,0 +1,193 @@
+﻿@model IEnumerable<ListOfHomeSystem.Models.Present>
+@{
+    ViewBag.Title = "Lista de Presentes";
+    Layout = "_Layout";
+}
+
+<h2>Lista de Presentes 🎁</h2>
+
+<table class="table table-striped">
+    <thead class="table-dark">
+        <tr>
+            <th>Nome</th>
+            <th>Descrição</th>
+            <th>Status</th>
+            <th>Reservado por</th>
+            <th></th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var p in Model)
+        {
+            <tr id="row-@p.Id">
+                <td>@p.Name</td>
+                <td>@p.Description</td>
+                <td id="status-@p.Id">
+                    @if (!p.IsReserved)
+                    {
+                        <span class="badge bg-success">Disponível</span>
+                    }
+                    else
+                    {
+                        <span class="badge bg-danger">Reservado</span>
+                    }
+                </td>
+                <td id="reservedBy-@p.Id">
+                    @if (p.IsReserved)
+                    {
+                        <span>@p.ReservedByUsername</span>
+                    }
+                    else
+                    {
+                        <span>-</span>
+                    }
+                </td>
+                <td>
+                    @if (!p.IsReserved)
+                    {
+                        <button class="btn btn-sm btn-warning" onclick="openReserveForm(@p.Id)">Reservar</button>
+                    }
+                    else
+                    {
+                        <span class="text-muted">-</span>
+                    }
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>
+
+<!-- Modal -->
+<div id="reserveModal" class="modal" style="display:none;">
+    <div class="modal-content">
+        <span class="close" onclick="closeReserveForm()">&times;</span>
+        <h3>Reservar Presente</h3>
+
+        <form id="reserveForm">
+            @Html.AntiForgeryToken()
+            <input type="hidden" id="PresentId" name="PresentId" />
+            <div class="form-group mb-2">
+                <label for="Username">Seu nome:</label>
+                <input type="text" id="Username" name="Username" class="form-control" required />
+            </div>
+            <button type="submit" class="btn btn-success">Confirmar Reserva</button>
+        </form>
+    </div>
+</div>
+
+<style>
+    .modal {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: rgba(0,0,0,0.5);
+        display: flex;
+        justify-content: center;
+        align-items: center;
+    }
+
+    .modal-content {
+        background: #fff;
+        padding: 20px;
+        border-radius: 8px;
+        width: 320px;
+        position: relative;
+    }
+
+    .close {
+        position: absolute;
+        top: 10px;
+        right: 15px;
+        font-size: 20px;
+        cursor: pointer;
+    }
+</style>
+
+@section Scripts {
+    <script>
+
+        // Função genérica para mostrar toast
+        function showToast(message, type = 'success') {
+            const toastEl = document.getElementById('reserveToast');
+            const toastBody = document.getElementById('reserveToastBody');
+
+            toastBody.textContent = message;
+
+            // Altera a cor do toast dinamicamente
+            toastEl.className = `toast align-items-center text-white bg-${type} border-0`;
+
+            const toast = new bootstrap.Toast(toastEl, { delay: 3000 });
+            toast.show();
+        }
+
+
+        function openReserveForm(presentId) {
+            document.getElementById('PresentId').value = presentId;
+            document.getElementById('Username').value = '';
+            document.getElementById('reserveModal').style.display = 'flex';
+        }
+
+        function closeReserveForm() {
+            document.getElementById('reserveModal').style.display = 'none';
+        }
+
+        // Atualiza dinamicamente a tabela após reserva
+        function updateTable(presentId, username) {
+            const statusCell = document.getElementById(`status-${presentId}`);
+            const reservedByCell = document.getElementById(`reservedBy-${presentId}`);
+            const actionCell = statusCell.nextElementSibling.nextElementSibling; // td de ações
+
+            if(statusCell) statusCell.innerHTML = `<span class="text-danger">Reservado</span>`;
+            if(reservedByCell) reservedByCell.innerHTML = `<span>${username}</span>`;
+            if(actionCell) actionCell.innerHTML = `<span class="text-muted">Não disponível</span>`;
+        }
+
+        document.addEventListener('DOMContentLoaded', function () {
+            const form = document.getElementById('reserveForm');
+            if(!form) return console.warn('reserveForm não encontrado');
+
+            form.addEventListener('submit', async function(e) {
+                e.preventDefault();
+
+                const presentId = parseInt(document.getElementById('PresentId').value, 10);
+                const username = document.getElementById('Username').value.trim();
+                if(!username) { alert('Digite seu nome'); return; }
+
+                const tokenInput = document.querySelector('input[name="__RequestVerificationToken"]');
+                const token = tokenInput ? tokenInput.value : null;
+
+                try {
+                    const res = await fetch('/Present/Reserve', {
+                        method: 'POST',
+                        headers: Object.assign(
+                            { 'Content-Type': 'application/json' },
+                            token ? { 'RequestVerificationToken': token } : {}
+                        ),
+                        body: JSON.stringify({ PresentId: presentId, Username: username })
+                    });
+
+                    const text = await res.text();
+                    const contentType = (res.headers.get('content-type') || '').toLowerCase();
+
+                    if(contentType.includes('application/json')) {
+                        const data = JSON.parse(text);
+                        if(!res.ok) throw new Error(data.message || 'Erro no servidor');
+
+                        closeReserveForm();
+                        updateTable(presentId, data.username);
+                        showToast(`Presente reservado por ${data.username}!`, 'success');
+
+                    } else {
+                        // fallback
+                        location.reload();
+                    }
+                } catch(err) {
+                    console.error('Erro ao reservar:', err);
+                    alert(err.message || 'Erro ao reservar o presente.');
+                }
+            });
+        });
+    </script>
+}
