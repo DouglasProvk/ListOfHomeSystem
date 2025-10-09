@@ -5,6 +5,7 @@
 }
 
 <h2>Lista de Presentes 🎁</h2>
+<a class="btn btn-primary mb-3" asp-action="Create">Adicionar Presente</a>
 
 <table class="table table-striped">
     <thead class="table-dark">
@@ -13,7 +14,7 @@
             <th>Descrição</th>
             <th>Status</th>
             <th>Reservado por</th>
-            <th></th>
+            <th>Ações</th>
         </tr>
     </thead>
     <tbody>
@@ -49,7 +50,7 @@
                     }
                     else
                     {
-                        <span class="text-muted">-</span>
+                        <span class="text-muted">Opção Desativada</span>
                     }
                 </td>
             </tr>
