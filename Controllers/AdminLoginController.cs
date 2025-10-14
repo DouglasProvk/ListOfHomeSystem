@@ -1,28 +1,35 @@
 using Microsoft.AspNetCore.Mvc;
 
-public class AdminLoginController : Controller
+namespace ListOfHomeSystem.Controllers
 {
-    // GET: /AdminLogin
-    public IActionResult Index() => View();
-
-    [HttpPost]
-    public IActionResult Index(string username, string password)
+    public class AdminLoginController : Controller
     {
-        // Login fixo
-        if (username == "admin" && password == "123456")
+        private const string AdminUser = "admin";
+        private const string AdminPass = "123";
+
+        [HttpGet]
+        public IActionResult Login()
         {
-            // Marca sessão do admin
-            HttpContext.Session.SetString("IsAdmin", "true");
-            return RedirectToAction("Index", "Admin");
+            return View();
         }
 
-        ViewBag.Error = "Usuário ou senha inválidos!";
-        return View();
-    }
+        [HttpPost]
+        public IActionResult Login(string username, string password)
+        {
+            if (username == AdminUser && password == AdminPass)
+            {
+                HttpContext.Session.SetString("IsAdmin", "true");
+                return RedirectToAction("Index", "Present");
+            }
 
-    public IActionResult Logout()
-    {
-        HttpContext.Session.Remove("IsAdmin");
-        return RedirectToAction("Index");
+            ViewBag.Error = "Usuário ou senha inválidos!";
+            return View();
+        }
+
+        public IActionResult Logout()
+        {
+            HttpContext.Session.Remove("IsAdmin");
+            return RedirectToAction("Index", "Present");
+        }
     }
 }

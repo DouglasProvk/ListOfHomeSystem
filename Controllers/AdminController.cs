@@ -1,73 +1,36 @@
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.Data.SqlClient;
-using ListOfHomeSystem.Models;
-using ListOfHomeSystem.Data;
-using Microsoft.AspNetCore.Mvc.Filters;
 
-public class AdminController : Controller
+namespace ListOfHomeSystem.Controllers
 {
-    private readonly DbHelper _db;
-    public AdminController(DbHelper db) => _db = db;
-
-    public override void OnActionExecuting(ActionExecutingContext context)
+    public class AdminController : Controller
     {
-        if (HttpContext.Session.GetString("IsAdmin") != "true")
+        private const string AdminUser = "admin";
+        private const string AdminPassword = "1234";
+
+        public IActionResult Login()
         {
-            context.Result = RedirectToAction("Index", "AdminLogin");
-            return;
+            return View();
         }
-        base.OnActionExecuting(context);
-    }
 
-    // Lista todos os presentes
-    public IActionResult Index()
-    {
-        var list = new List<Present>();
-        using var conn = _db.GetConnection();
-        var cmd = new SqlCommand(
-            "SELECT Id, Name, Description, IsReserved, ReservedByUserId FROM Presents ORDER BY Id", conn);
-        var reader = cmd.ExecuteReader();
-        while (reader.Read())
+        [HttpPost]
+        public IActionResult Login(string username, string password)
         {
-            list.Add(new Present
+            if (username == AdminUser && password == AdminPassword)
             {
-                Id = reader.GetInt32(0),
-                Name = reader.GetString(1),
-                Description = reader.GetString(2),
-                IsReserved = reader.GetBoolean(3),
-                ReservedByUserId = reader.IsDBNull(4) ? null : reader.GetInt32(4)
-            });
+                HttpContext.Session.SetString("IsAdmin", "true");
+                TempData["Message"] = "Login realizado com sucesso!";
+                return RedirectToAction("Index", "Present");
+            }
+
+            ViewBag.Error = "Usuário ou senha inválidos!";
+            return View();
         }
-        return View(list);
-    }
 
-    // GET: Admin/Create
-    public IActionResult Create() => View();
-
-    // POST: Admin/Create
-    [HttpPost]
-    public IActionResult Create(Present present)
-    {
-        if (!ModelState.IsValid) return View(present);
-
-        using var conn = _db.GetConnection();
-        var cmd = new SqlCommand(
-            "INSERT INTO Presents (Name, Description, IsReserved, ReservedByUserId) VALUES (@n, @d, 0, NULL)", conn);
-        cmd.Parameters.AddWithValue("@n", present.Name);
-        cmd.Parameters.AddWithValue("@d", present.Description);
-        cmd.ExecuteNonQuery();
-
-        return RedirectToAction("Index");
-    }
-
-    // GET: Admin/Delete/5
-    public IActionResult Delete(int id)
-    {
-        using var conn = _db.GetConnection();
-        var cmd = new SqlCommand("DELETE FROM Presents WHERE Id=@id", conn);
-        cmd.Parameters.AddWithValue("@id", id);
-        cmd.ExecuteNonQuery();
-
-        return RedirectToAction("Index");
+        public IActionResult Logout()
+        {
+            HttpContext.Session.Clear();
+            TempData["Message"] = "Logout realizado.";
+            return RedirectToAction("Index", "Present");
+        }
     }
 }

@@ -5,7 +5,7 @@
 }
 
 <h2>Lista de Presentes 🎁</h2>
-<a class="btn btn-primary mb-3" asp-action="Create">Adicionar Presente</a>
+<!--a class="btn btn-primary mb-3" asp-action="Create">Adicionar Presente</a-->
 
 <table class="table table-striped">
     <thead class="table-dark">
@@ -36,6 +36,10 @@
                 <td id="reservedBy-@p.Id">
                     @if (p.IsReserved)
                     {
+                        if (@p.ReservedByUsername == "Magno/Misheilla")
+                        {
+                            <img src="https://www.imagensanimadas.com/data/media/1512/tio-patinhas-imagem-animada-0001.gif" width="60px" height="60px" border="0" alt="tio-patinhas-imagem-animada-0001" />
+                        }
                         <span>@p.ReservedByUsername</span>
                     }
                     else

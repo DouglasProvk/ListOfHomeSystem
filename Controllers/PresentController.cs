@@ -16,6 +16,7 @@ namespace ListOfHomeSystem.Controllers
 
         //private string CurrentUsername => HttpContext.Session.GetString("Username"); // essa merda bugava tudooo!!
 
+
         public IActionResult Index() // Listagem de presentes
         {
             var list = new List<Present>();
@@ -23,7 +24,7 @@ namespace ListOfHomeSystem.Controllers
             var cmd = new SqlCommand(
                 @"SELECT p.Id,p.Name,p.Description,p.IsReserved,p.ReservedByUserId,u.Username
                   FROM Presents p
-                  LEFT JOIN Users u ON p.ReservedByUserId=u.Id", conn);
+                  LEFT JOIN Users u ON p.ReservedByUserId=u.Id ORDER BY p.IsReserved ASC, p.Name ASC", conn);
 
             var reader = cmd.ExecuteReader();
             while (reader.Read())
@@ -128,6 +129,15 @@ namespace ListOfHomeSystem.Controllers
             public int PresentId { get; set; }
             public string Username { get; set; }
         }
+
+        public IActionResult Create()
+        {
+            if (HttpContext.Session.GetString("IsAdmin") != "true")
+                return RedirectToAction("Login", "Admin");
+
+            return View();
+        }
+
 
     }
 }
